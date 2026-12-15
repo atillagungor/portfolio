@@ -51,13 +51,9 @@
         "title": "PocketFlow",
         "description": "A budget tracking dashboard with balance trends, income vs. expense charts and a spending breakdown. Your data stays in your browser."
       },
-      "api": {
-        "title": "Task Manager API",
-        "description": "A REST API with a SQL database, authentication and clean layered structure."
-      },
-      "pipeline": {
-        "title": "CI/CD Pipeline",
-        "description": "Automated build, test and deploy workflow with containerized services."
+      "commitwrap": {
+        "title": "CommitWrap",
+        "description": "Your GitHub year in review as a shareable 3D card: commits, top languages and streaks. No backend, runs in your browser."
       }
     }
   },

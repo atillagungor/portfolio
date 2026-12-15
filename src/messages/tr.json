@@ -51,13 +51,9 @@
         "title": "PocketFlow",
         "description": "Bakiye trendi, gelir/gider grafikleri ve harcama dağılımı sunan bütçe takip paneli. Verilerin tarayıcında saklanır."
       },
-      "api": {
-        "title": "Görev Yöneticisi API",
-        "description": "SQL veritabanı, kimlik doğrulama ve katmanlı yapıya sahip bir REST API."
-      },
-      "pipeline": {
-        "title": "CI/CD Hattı",
-        "description": "Konteynerize servislerle otomatik build, test ve deploy akışı."
+      "commitwrap": {
+        "title": "CommitWrap",
+        "description": "GitHub yılını paylaşılabilir 3D karta dönüştürür: commit sayısı, favori diller ve seriler. Backend yok, tarayıcında çalışır."
       }
     }
   },
