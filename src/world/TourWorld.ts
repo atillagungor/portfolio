@@ -3,6 +3,7 @@ import * as CANNON from "cannon-es";
 import { createBus } from "./bus";
 import { Daylight } from "./daylight";
 import { createLandmarks, type Prop } from "./landmarks";
+import { FramePacer, QualityGovernor } from "./performance";
 import { STOPS, coast, type StopId } from "./route";
 import {
   createDrifters, createIsland, createLamps, createMountains, createRoad, createRoute,
@@ -15,6 +16,8 @@ const LAST = STOPS.length - 1;
 const BUS_RADIUS = 1.5;
 const MAX_SPEED = 24;
 const CRUISE_SPEED = 46;
+/** Upper limit for rendered pixels, so 4K monitors do not cost four times as much. */
+const PIXEL_BUDGET = 2_400_000;
 
 type Loose = Prop & { body: CANNON.Body; home: THREE.Vector3 };
 
@@ -65,7 +68,10 @@ export class TourWorld {
   private mirror: THREE.WebGLRenderTarget[];
   private mirrorCamera = new THREE.PerspectiveCamera(38, 17 / 8.9, 0.5, 900);
   private frame = 0;
-  private slowFrames = 0;
+  private pacer = new FramePacer();
+  private governor = new QualityGovernor();
+  private maxRatio: number;
+  private disposed = false;
   private started = performance.now();
   private last = this.started;
   private time = 0;
@@ -81,7 +87,8 @@ export class TourWorld {
     this.renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: "high-performance" });
     this.renderer.shadowMap.enabled = true;
     this.renderer.shadowMap.type = THREE.PCFShadowMap;
-    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, compact ? 1.5 : 1.75));
+    this.renderer.shadowMap.autoUpdate = false;
+    this.maxRatio = compact ? 1.5 : 1.75;
     this.daylight = new Daylight(this.scene, compact ? 1024 : 2048);
 
     const glow = glowTexture();
@@ -101,7 +108,7 @@ export class TourWorld {
       target: new THREE.Vector3(landmark[0], lookY, landmark[1]),
     }));
     this.mirror = [0, 1].map(
-      () => new THREE.WebGLRenderTarget(compact ? 512 : 960, compact ? 268 : 502, { samples: 2, type: THREE.HalfFloatType }),
+      () => new THREE.WebGLRenderTarget(compact ? 448 : 720, compact ? 235 : 377, { type: THREE.HalfFloatType }),
     );
 
     this.loose = this.setupPhysics();
@@ -121,7 +128,7 @@ export class TourWorld {
     this.observer.observe(document.body);
 
     this.resize();
-    this.renderer.setAnimationLoop(this.tick);
+    void this.warmUp();
   }
 
   // ---------------------------------------------------------------- Public API
@@ -193,6 +200,7 @@ export class TourWorld {
   }
 
   dispose() {
+    this.disposed = true;
     this.abort.abort();
     this.observer.disconnect();
     this.renderer.setAnimationLoop(null);
@@ -241,6 +249,22 @@ export class TourWorld {
     });
   }
 
+  /** Compiles every shader up front; doing it on first sight would stall the tour. */
+  private async warmUp() {
+    const { renderer, scene, camera } = this;
+    this.landmarks.screens.portfolio.map = this.mirror[0].texture;
+    this.landmarks.screens.portfolio.color.set("#fff");
+    this.daylight.update(this.hours, this.position, this.eye);
+    // Off-screen targets use their own shader variants
+    renderer.setRenderTarget(this.mirror[1]);
+    renderer.compile(scene, camera);
+    renderer.setRenderTarget(null);
+    await renderer.compileAsync(scene, camera);
+    if (this.disposed) return;
+    this.last = this.started = performance.now();
+    renderer.setAnimationLoop(this.tick);
+  }
+
   private nearestU(x: number, z: number) {
     let best = 0;
     let distance = Infinity;
@@ -253,6 +277,9 @@ export class TourWorld {
 
   private resize() {
     const { clientWidth: w, clientHeight: h } = this.canvas;
+    const budget = Math.sqrt(PIXEL_BUDGET / Math.max(w * h, 1));
+    const ratio = Math.min(window.devicePixelRatio, this.maxRatio, budget);
+    this.renderer.setPixelRatio(ratio * this.governor.quality.scale);
     this.renderer.setSize(w, h, false);
     this.camera.aspect = w / h;
     this.measure();
@@ -493,6 +520,7 @@ export class TourWorld {
 
   private tick = () => {
     const now = performance.now();
+    if (!this.pacer.due(now)) return;
     const raw = (now - this.last) / 1000;
     this.last = now;
     const dt = Math.min(raw, 0.05);
@@ -524,42 +552,42 @@ export class TourWorld {
       this.pointerDirty = false;
       this.canvas.style.cursor = this.pick() ? "pointer" : "";
     }
+    this.scheduleShadows();
     this.renderMirror();
     this.renderer.render(this.scene, this.camera);
     if (this.frame === 2) tour.set({ status: "ready" });
-    this.adaptQuality(raw);
+    if (now - this.started > 1500 && this.governor.sample(raw * 1000)) this.resize();
   };
+
+  /** Redraws shadows only as often as the scene actually changes. */
+  private scheduleShadows() {
+    const moving =
+      Math.abs(this.speed) > 0.05 ||
+      this.loose.some(({ body }) => body.sleepState !== CANNON.Body.SLEEPING);
+    const every = moving ? this.governor.quality.shadowEvery : 6;
+    if (this.frame < 3 || this.frame % every === 0) this.renderer.shadowMap.needsUpdate = true;
+  }
 
   /** The portfolio billboard shows the scene itself, billboard included. */
   private renderMirror() {
+    if (this.frame % this.governor.quality.mirrorEvery) return;
     const [x, z] = STOPS[8].landmark;
-    const visible = this.eye.distanceToSquared(probe.set(x, 5, z)) < 65 ** 2;
-    if (!visible || this.frame % 2) return;
-    const [back, front] = this.mirror;
+    board.center.set(x, 7.5, z);
+    if (this.eye.distanceToSquared(board.center) > 60 ** 2) return;
+    this.camera.updateMatrixWorld();
+    frustum.setFromProjectionMatrix(
+      viewProjection.multiplyMatrices(this.camera.projectionMatrix, this.camera.matrixWorldInverse),
+    );
+    if (!frustum.intersectsSphere(board)) return;
+
+    const [front, back] = this.mirror;
     this.mirrorCamera.position.copy(this.camera.position);
     this.mirrorCamera.quaternion.copy(this.camera.quaternion);
-    const { shadowMap } = this.renderer;
-    shadowMap.autoUpdate = false;
     this.renderer.setRenderTarget(back);
     this.renderer.render(this.scene, this.mirrorCamera);
     this.renderer.setRenderTarget(null);
-    shadowMap.autoUpdate = true;
-    const screen = this.landmarks.screens.portfolio;
-    if (!screen.map) screen.needsUpdate = true;
-    screen.color.set("#fff");
-    screen.map = back.texture;
-    this.mirror = [front, back];
-  }
-
-  /** Lowers the resolution on devices that cannot keep up. */
-  private adaptQuality(raw: number) {
-    if (raw > 0.2) return;
-    this.slowFrames = raw > 1 / 38 ? this.slowFrames + 1 : Math.max(0, this.slowFrames - 0.5);
-    const ratio = this.renderer.getPixelRatio();
-    if (this.slowFrames > 45 && ratio > 0.8) {
-      this.slowFrames = 0;
-      this.renderer.setPixelRatio(Math.max(0.8, ratio * 0.8));
-    }
+    this.landmarks.screens.portfolio.map = back.texture;
+    this.mirror = [back, front];
   }
 }
 
@@ -568,6 +596,9 @@ const goalEye = new THREE.Vector3();
 const goalTarget = new THREE.Vector3();
 const focus = new THREE.Vector3();
 const probe = new THREE.Vector3();
+const board = new THREE.Sphere(new THREE.Vector3(), 10);
+const frustum = new THREE.Frustum();
+const viewProjection = new THREE.Matrix4();
 
 const angleDelta = (from: number, to: number) =>
   THREE.MathUtils.euclideanModulo(to - from + Math.PI, Math.PI * 2) - Math.PI;

@@ -61,7 +61,7 @@ export function createSea() {
       );
   };
   const mesh = new THREE.Mesh(
-    new THREE.PlaneGeometry(900, 900, 150, 150).rotateX(-Math.PI / 2),
+    new THREE.PlaneGeometry(760, 760, 104, 104).rotateX(-Math.PI / 2),
     material,
   );
   mesh.position.y = -1.35;

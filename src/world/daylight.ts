@@ -65,7 +65,8 @@ export class Daylight {
           }`,
       }),
     );
-    this.dome.renderOrder = -1;
+    // Drawn after the solid scene, so only the visible part of the sky is shaded
+    this.dome.renderOrder = 1;
     this.dome.frustumCulled = false;
 
     this.sun.castShadow = true;

@@ -1,7 +1,7 @@
 import * as THREE from "three";
 import { skillGroups } from "@/data/skills";
 import { projects } from "@/data/projects";
-import { Builder, labelTexture, lambert } from "./builder";
+import { Builder, labelAtlas, labelTexture, lambert } from "./builder";
 import { STOPS, type StopId } from "./route";
 import type { Circle } from "./scenery";
 
@@ -38,7 +38,7 @@ export function createLandmarks() {
   };
   const prop = (
     geometry: THREE.BufferGeometry,
-    material: THREE.Material | THREE.Material[],
+    material: THREE.Material,
     size: [number, number, number],
     position: [number, number, number],
     mass: number,
@@ -51,7 +51,7 @@ export function createLandmarks() {
     props.push({ mesh, half: new THREE.Vector3(...size).multiplyScalar(0.5), mass, name });
   };
 
-  createLetters(prop);
+  createLetters(prop, paint);
   createCrates(prop);
 
   // Kocaeli: the İzmit clock tower and a tour group with its guide
@@ -284,15 +284,27 @@ export function createLandmarks() {
 
 type AddProp = (
   geometry: THREE.BufferGeometry,
-  material: THREE.Material | THREE.Material[],
+  material: THREE.Material,
   size: [number, number, number],
   position: [number, number, number],
   mass: number,
   name?: string,
 ) => void;
 
+/** Bakes the bright face and dark side of an extrusion into vertex colours. */
+function twoTone(g: THREE.ExtrudeGeometry) {
+  const colors = new Float32Array(g.attributes.position.count * 3);
+  for (const { start, count, materialIndex } of g.groups) {
+    const c = new THREE.Color(materialIndex ? "#a83219" : "#e8502f");
+    for (let i = start; i < start + count; i++) c.toArray(colors, i * 3);
+  }
+  g.setAttribute("color", new THREE.BufferAttribute(colors, 3));
+  g.clearGroups();
+  return g;
+}
+
 /** Free-standing "ATİLLA" letters. The dot of the İ is a separate loose block. */
-function createLetters(prop: AddProp) {
+function createLetters(prop: AddProp, paint: THREE.Material) {
   const h = 5.8;
   const depth = 1.7;
   const glyphs: Record<string, { w: number; points: number[][]; hole?: number[][] }> = {
@@ -308,10 +320,6 @@ function createLetters(prop: AddProp) {
   const word = [..."ATILLA"];
   const gap = 0.5;
   const total = word.reduce((sum, c) => sum + glyphs[c].w + gap, -gap);
-  const face = new THREE.MeshLambertMaterial({ color: "#e8502f" });
-  const side = new THREE.MeshLambertMaterial({ color: "#a83219" });
-  // The dot gets its own colour, otherwise it blends into the stem it rests on
-  const dot = new THREE.MeshLambertMaterial({ color: "#f6b90f" });
   const [cx, cz] = at("hero");
   let x = cx - total / 2;
   for (const c of word) {
@@ -320,9 +328,11 @@ function createLetters(prop: AddProp) {
     const shape = new THREE.Shape(scaled(points));
     if (hole) shape.holes.push(new THREE.Path(scaled(hole)));
     const g = new THREE.ExtrudeGeometry(shape, { depth, bevelEnabled: false }).translate(-w / 2, -h / 2, -depth / 2);
-    prop(g, [face, side], [w, h, depth], [x + w / 2, h / 2 + 0.01, cz], 7);
+    prop(new Builder().add(twoTone(g), null).geometry(), paint, [w, h, depth], [x + w / 2, h / 2 + 0.01, cz], 7);
     if (c === "I") {
-      prop(new THREE.BoxGeometry(1.5, 1.1, depth), dot, [1.5, 1.1, depth], [x + w / 2, h + 0.57, cz], 2);
+// The dot gets its own colour, otherwise it blends into the stem it rests on
+      const dot = new Builder().add(new THREE.BoxGeometry(1.5, 1.1, depth), "#f6b90f").geometry();
+      prop(dot, paint, [1.5, 1.1, depth], [x + w / 2, h + 0.57, cz], 2);
     }
     x += w + gap;
   }
@@ -333,16 +343,14 @@ function createCrates(prop: AddProp) {
   const [cx, cz] = at("about");
   const skills = skillGroups.flatMap((g) => g.skills.map((name) => ({ name, color: g.color })));
   const size: [number, number, number] = [2.75, 1.55, 1.7];
-  const geometry = new THREE.BoxGeometry(...size);
+  const atlas = labelAtlas(skills);
+  const material = new THREE.MeshLambertMaterial({ map: atlas.texture });
   let i = 0;
   for (let row = 0; row < 5; row++) {
     const columns = 6 - row;
     for (let c = 0; c < columns; c++, i++) {
-      const { name, color } = skills[i];
-      const label = new THREE.MeshLambertMaterial({ map: labelTexture(name, color) });
-      const plain = new THREE.MeshLambertMaterial({ color });
-      prop(geometry, [plain, plain, plain, plain, label, label], size,
-        [cx + (c - (columns - 1) / 2) * 2.85, 0.785 + row * 1.56, cz], 1.4, name);
+      prop(atlas.box(i, size), material, size,
+        [cx + (c - (columns - 1) / 2) * 2.85, 0.785 + row * 1.56, cz], 1.4, skills[i].name);
     }
   }
 }

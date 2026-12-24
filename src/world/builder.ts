@@ -69,17 +69,13 @@ export function seeded(seed: number) {
   };
 }
 
-export function labelTexture(text: string, background: string, w = 512, h = 288) {
-  const canvas = document.createElement("canvas");
-  canvas.width = w;
-  canvas.height = h;
-  const ctx = canvas.getContext("2d")!;
+function drawLabel(ctx: CanvasRenderingContext2D, text: string, background: string, x: number, y: number, w: number, h: number) {
   ctx.fillStyle = background;
-  ctx.fillRect(0, 0, w, h);
+  ctx.fillRect(x, y, w, h);
   ctx.strokeStyle = "#fff";
   ctx.lineWidth = h * 0.035;
   ctx.beginPath();
-  ctx.roundRect(h * 0.07, h * 0.07, w - h * 0.14, h - h * 0.14, h * 0.1);
+  ctx.roundRect(x + h * 0.07, y + h * 0.07, w - h * 0.14, h - h * 0.14, h * 0.1);
   ctx.stroke();
   const family = getComputedStyle(document.body).fontFamily;
   let size = h * 0.42;
@@ -90,9 +86,49 @@ export function labelTexture(text: string, background: string, w = 512, h = 288)
   ctx.fillStyle = "#fff";
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
-  ctx.fillText(text, w / 2, h / 2 + h * 0.03);
+  ctx.fillText(text, x + w / 2, y + h / 2 + h * 0.03);
+}
+
+function canvasTexture(w: number, h: number, draw: (ctx: CanvasRenderingContext2D) => void) {
+  const canvas = document.createElement("canvas");
+  canvas.width = w;
+  canvas.height = h;
+  draw(canvas.getContext("2d")!);
   const texture = new THREE.CanvasTexture(canvas);
   texture.colorSpace = THREE.SRGBColorSpace;
   texture.anisotropy = 4;
   return texture;
+}
+
+export const labelTexture = (text: string, background: string, w: number, h: number) =>
+  canvasTexture(w, h, (ctx) => drawLabel(ctx, text, background, 0, 0, w, h));
+
+/**
+ * Draws every label into one texture, so all crates share a single material.
+ * `box` builds a crate with its label on the front and back faces.
+ */
+export function labelAtlas(labels: readonly { name: string; color: string }[]) {
+  const w = 512;
+  const h = 288;
+  const columns = 4;
+  const rows = Math.ceil(labels.length / columns);
+  const width = columns * w;
+  const height = rows * h;
+  const cell = (i: number) => [(i % columns) * w, Math.floor(i / columns) * h] as const;
+  const texture = canvasTexture(width, height, (ctx) =>
+    labels.forEach(({ name, color }, i) => drawLabel(ctx, name, color, ...cell(i), w, h)),
+  );
+  const box = (i: number, size: readonly [number, number, number]) => {
+    const g = new THREE.BoxGeometry(...size);
+    g.clearGroups();
+    const uv = g.attributes.uv;
+    const [x, y] = cell(i);
+    for (let v = 0; v < uv.count; v++) {
+      // Vertices 16-23 are the front and back; other faces sample the plain margin
+      const [px, py] = v >= 16 ? [uv.getX(v) * w, (1 - uv.getY(v)) * h] : [8, 8];
+      uv.setXY(v, (x + px) / width, 1 - (y + py) / height);
+    }
+    return g;
+  };
+  return { texture, box };
 }
