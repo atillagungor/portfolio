@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { Trophy } from "lucide-react";
 import { useTranslations } from "next-intl";
+import { tour } from "@/world/store";
 
 const KONAMI = [
   "ArrowUp",
@@ -58,6 +59,7 @@ export default function EasterEgg() {
       if (running.current) return;
       running.current = true;
       setShow(true);
+      if (!reduce) tour.world()?.celebrate();
 
       // Rainbow accent colour for a few seconds
       if (!reduce) {
@@ -88,7 +90,7 @@ export default function EasterEgg() {
 
     console.log(
       "%cPsst… ↑ ↑ ↓ ↓ ← → ← → B A",
-      "color:#7c5cff;font-weight:bold;font-size:14px",
+      "color:#f6b90f;font-weight:bold;font-size:14px",
     );
 
     window.addEventListener("keydown", onKey);
@@ -107,7 +109,7 @@ export default function EasterEgg() {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 20 }}
             transition={{ type: "spring", stiffness: 300, damping: 24 }}
-            className="relative flex items-center gap-4 rounded-2xl border border-amber-300/30 bg-[#111113]/95 px-5 py-4 shadow-2xl shadow-black/60 backdrop-blur-xl"
+            className="relative flex items-center gap-4 rounded-2xl border border-amber-300/30 bg-background px-5 py-4 shadow-2xl shadow-black/60 backdrop-blur-xl"
           >
             {!reduce &&
               PARTICLES.map((p, i) => (
@@ -125,7 +127,7 @@ export default function EasterEgg() {
               <Trophy className="h-5 w-5" />
             </div>
             <div>
-              <p className="font-mono text-[10px] uppercase tracking-widest text-amber-300/80">
+              <p className="text-xs font-bold text-amber-300">
                 {t("label")}
               </p>
               <p className="text-sm font-semibold text-white">{t("title")}</p>

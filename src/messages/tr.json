@@ -6,22 +6,14 @@
   },
   "Hero": {
     "eyebrow": "Yazılım Geliştirici",
-    "roles": [
-      "Yazılım Geliştirici",
-      "Backend Geliştirici",
-      "Full Stack Geliştirici",
-      ".NET Geliştirici",
-      "Frontend Geliştirici"
-    ],
     "title": "Merhaba, ben Atilla.",
     "subtitle": "Temiz, hızlı ve özenle tasarlanmış web deneyimleri geliştiriyorum.",
     "cta": "Çalışmalarım",
     "contact": "İletişime geç",
-    "scroll": "Kaydır",
-    "cv": "CV indir"
+    "cv": "CV indir",
+    "hint": "Kaydır, minibüs seni gezdirsin."
   },
   "About": {
-    "label": "01 — Hakkımda",
     "heading": "Backend mantığından kullanıcı deneyimine, verimli ve ölçeklenebilir web çözümleri geliştiriyorum.",
     "body": ".NET ve React ile full stack geliştirici olarak çalışıyorum. Sistemleri bir bütün olarak anlamayı, fikirleri işe yarayan dijital ürünlere dönüştürmeyi seviyorum. Yeni teknolojileri ve sektör trendlerini takip ederek kendimi sürekli geliştiriyorum.",
     "groups": {
@@ -32,20 +24,18 @@
     }
   },
   "Contact": {
-    "label": "04 — İletişim",
     "line1": "Birlikte",
     "line2": "çalışalım.",
     "subtitle": "Bir fikrin, projen ya da sadece merhaban mı var? Kapım her zaman açık."
   },
   "Projects": {
-    "label": "03 — Projeler",
     "heading": "Seçili işler.",
     "subtitle": "Geliştirdiğim birkaç şey. Yenileri yolda.",
     "view": "Projeyi gör",
     "items": {
       "portfolio": {
         "title": "Portfolyo Sitesi",
-        "description": "Şu an baktığın site: iki dilli, animasyonlu ve Next.js ile geliştirildi."
+        "description": "Şu an baktığın site: iki dilli, Next.js ve Three.js ile yapılmış sürülebilir bir ada. Tabeladaki görüntü canlı."
       },
       "pocketflow": {
         "title": "PocketFlow",
@@ -62,7 +52,6 @@
     "description": "C#, SQL, Unity, TypeScript ve DevOps ile çalışan yazılım geliştirici Atilla Güngör'ün portfolyosu."
   },
   "Experience": {
-    "label": "02 — Deneyim",
     "heading": "Deneyim ve eğitim.",
     "subtitle": "Nerelerde çalıştım, neler okudum.",
     "types": {
@@ -114,7 +103,7 @@
     "title": "Komut paleti",
     "placeholder": "Bir komut yaz ya da ara…",
     "empty": "Sonuç bulunamadı.",
-    "footer": "↑↓ gezin · Enter seç · Esc kapat",
+    "footer": "↑↓ gezin, Enter seç, Esc kapat",
     "groups": {
       "navigate": "Git",
       "actions": "İşlemler"
@@ -145,7 +134,32 @@
   },
   "Footer": {
     "rights": "Tüm hakları saklıdır.",
-    "built": "Next.js ve Tailwind CSS ile geliştirildi",
+    "built": "Next.js ve Three.js ile geliştirildi",
     "top": "Yukarı dön"
+  },
+  "Tour": {
+    "scene": "Tur minibüsünün gezdiği 3D ada",
+    "map": "Güzergâh haritası",
+    "drive": "Direksiyona geç",
+    "leave": "Tura dön",
+    "tidy": "Ortalığı topla",
+    "horn": "Korna çal",
+    "joystick": "Direksiyon ve gaz",
+    "keys": "WASD veya oklarla sür. Boşluk korna çalar, R ortalığı toplar, Esc tura döner.",
+    "visited": "{count}/{total} durak gezildi",
+    "complete": "Bütün durakları gezdin!",
+    "read": "Bu durağı oku",
+    "stops": {
+      "hero": "Başlangıç",
+      "about": "Yetenek kasaları",
+      "kocaeli": "Kocaeli Üniversitesi",
+      "anadolu": "Anadolu Üniversitesi",
+      "etstur": "ETSTur",
+      "mercanlar": "Mercanlar Otomotiv",
+      "pocketflow": "PocketFlow",
+      "commitwrap": "CommitWrap",
+      "portfolio": "Portfolyo sitesi",
+      "contact": "Deniz feneri"
+    }
   }
 }

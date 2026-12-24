@@ -1,7 +1,8 @@
 import Navbar from "@/components/Navbar";
 import Hero from "@/components/Hero";
-import Intro from "@/components/Intro";
-import Background from "@/components/Background";
+import Journey from "@/components/Journey";
+import TourControls from "@/components/TourControls";
+import World from "@/components/World";
 import About from "@/components/About";
 import Contact from "@/components/Contact";
 import Projects from "@/components/Projects";
@@ -18,19 +19,21 @@ export default function Home() {
   return (
     <>
       <JsonLd locale={locale} />
-      <Intro />
-      <Background />
+      <World />
+      <TourControls />
       <CommandPalette />
       <EasterEgg />
       <Navbar />
-      <main>
-        <Hero />
-        <About />
-        <Experience />
-        <Projects />
-        <Contact />
-      </main>
-      <Footer />
+      <Journey>
+        <main className="space-y-[15vh] min-[900px]:space-y-[50vh]">
+          <Hero />
+          <About />
+          <Experience />
+          <Projects />
+          <Contact />
+        </main>
+        <Footer />
+      </Journey>
     </>
   );
 }

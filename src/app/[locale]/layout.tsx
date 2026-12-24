@@ -1,11 +1,15 @@
 import { NextIntlClientProvider, hasLocale } from "next-intl";
 import { notFound } from "next/navigation";
 import { routing } from "@/i18n/routing";
+import { Overpass } from "next/font/google";
 import "../globals.css";
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import { author, siteUrl } from "@/lib/site";
-import Providers from "@/components/Providers"
+import Providers from "@/components/Providers";
+
+// Descendant of the typeface used on highway signs
+const overpass = Overpass({ subsets: ["latin", "latin-ext"], variable: "--font-overpass" });
 
 export function generateStaticParams() {
   return routing.locales.map((locale) => ({ locale }));
@@ -56,7 +60,7 @@ export default async function LocaleLayout({
   if (!hasLocale(routing.locales, locale)) notFound();
 
   return (
-    <html lang={locale}>
+    <html lang={locale} className={overpass.variable}>
       <body>
         <NextIntlClientProvider>
           <Providers>{children}</Providers>

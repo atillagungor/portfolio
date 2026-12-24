@@ -14,12 +14,12 @@ export default function Footer() {
   };
 
   return (
-    <footer className="border-t border-white/10">
-      <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-4 px-6 py-8 text-sm text-white/50 sm:flex-row">
+    <footer className="pointer-events-auto bg-background">
+      <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-4 px-6 py-8 text-sm text-white/75 sm:flex-row">
         <p>
           © {new Date().getFullYear()} Atilla Güngör. {t("rights")}
         </p>
-        <p className="font-mono text-xs">{t("built")}</p>
+        <p className="text-xs">{t("built")}</p>
         <button
           type="button"
           onClick={toTop}

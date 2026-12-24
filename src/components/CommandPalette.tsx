@@ -17,6 +17,7 @@ import type { LucideIcon } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { usePathname, useRouter } from "@/i18n/navigation";
 import { author } from "@/lib/site";
+import { tour, useTour } from "@/world/store";
 import { useLenis } from "lenis/react";
 
 const EMAIL = "atillaagungorr@gmail.com";
@@ -38,6 +39,7 @@ export default function CommandPalette() {
   const router = useRouter();
   const lenis = useLenis();
 
+  const driving = useTour().mode === "drive";
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
   const [active, setActive] = useState(0);
@@ -68,6 +70,7 @@ export default function CommandPalette() {
 
   const goTo = (id: string) => {
     close();
+    if (driving) tour.world()?.setMode("tour");
     setTimeout(() => {
       const el = document.getElementById(id);
       if (!el) return;
@@ -218,7 +221,7 @@ export default function CommandPalette() {
           setActive(0);
         }}
         aria-label={t("open")}
-        className="fixed bottom-5 right-5 z-40 flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.07] px-3.5 py-2.5 text-xs text-white/80 shadow-lg shadow-black/30 backdrop-blur-xl transition hover:border-accent/50 hover:text-white"
+        className={`fixed bottom-5 right-5 z-40 h-11 items-center gap-2 rounded-xl bg-background px-3.5 text-xs font-bold text-white shadow-lg shadow-black/25 transition hover:bg-white hover:text-background ${driving ? "hidden" : "flex"}`}
       >
         <Search className="h-4 w-4" />
         <span className="hidden font-mono sm:inline">Ctrl K</span>
@@ -245,7 +248,7 @@ export default function CommandPalette() {
               animate={{ opacity: 1, y: 0, scale: 1 }}
               exit={{ opacity: 0, y: -12, scale: 0.98 }}
               transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
-              className="w-full max-w-xl overflow-hidden rounded-2xl border border-white/10 bg-[#111113]/95 shadow-2xl shadow-black/60"
+              className="w-full max-w-xl overflow-hidden rounded-2xl bg-background shadow-2xl shadow-black/60"
             >
               <div className="flex items-center gap-3 border-b border-white/10 px-4">
                 <Search className="h-4 w-4 shrink-0 text-white/50" />
@@ -279,7 +282,7 @@ export default function CommandPalette() {
                   return (
                     <div key={c.id}>
                       {showHeading && (
-                        <p className="px-3 pb-1 pt-3 font-mono text-[10px] uppercase tracking-widest text-white/40">
+                        <p className="px-3 pb-1 pt-3 text-xs font-bold text-white/60">
                           {t(`groups.${c.group}`)}
                         </p>
                       )}
@@ -307,7 +310,7 @@ export default function CommandPalette() {
                 })}
               </div>
 
-              <div className="border-t border-white/10 px-4 py-2.5 font-mono text-[11px] text-white/40">
+              <div className="border-t border-white/10 px-4 py-2.5 text-xs text-white/60">
                 {t("footer")}
               </div>
             </motion.div>

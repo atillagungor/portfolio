@@ -6,22 +6,14 @@
   },
   "Hero": {
     "eyebrow": "Software Developer",
-    "roles": [
-      "Software Developer",
-      "Backend Developer",
-      "Full Stack Developer",
-      ".NET Developer",
-      "Frontend Developer"
-    ],
     "title": "Hi, I'm Atilla.",
     "subtitle": "I build clean, fast and thoughtful web experiences.",
     "cta": "See my work",
     "contact": "Get in touch",
-    "scroll": "Scroll",
-    "cv": "Download CV"
+    "cv": "Download CV",
+    "hint": "Scroll and the minibus will show you around."
   },
   "About": {
-    "label": "01 — About",
     "heading": "I build efficient, scalable web solutions, from backend logic to user experience.",
     "body": "I work with .NET and React as a full stack developer. I enjoy understanding systems as a whole and turning ideas into practical digital products, and I keep improving myself by following new technologies and industry trends.",
     "groups": {
@@ -32,20 +24,18 @@
     }
   },
   "Contact": {
-    "label": "04 — Contact",
     "line1": "Let's work",
     "line2": "together.",
     "subtitle": "Have an idea, a project or just want to say hi? My inbox is always open."
   },
   "Projects": {
-    "label": "03 — Projects",
     "heading": "Selected work.",
     "subtitle": "A few things I've built. More on the way.",
     "view": "View project",
     "items": {
       "portfolio": {
         "title": "Portfolio Website",
-        "description": "The site you're looking at: bilingual, animated and built with Next.js."
+        "description": "The site you're looking at: a bilingual, drivable island built with Next.js and Three.js. The billboard is live."
       },
       "pocketflow": {
         "title": "PocketFlow",
@@ -62,7 +52,6 @@
     "description": "Portfolio of Atilla Güngör, a software developer working with C#, SQL, Unity, TypeScript and DevOps."
   },
   "Experience": {
-    "label": "02 — Experience",
     "heading": "Experience & education.",
     "subtitle": "Where I've worked and what I've studied.",
     "types": {
@@ -114,7 +103,7 @@
     "title": "Command palette",
     "placeholder": "Type a command or search…",
     "empty": "No results found.",
-    "footer": "↑↓ navigate · Enter select · Esc close",
+    "footer": "↑↓ navigate, Enter select, Esc close",
     "groups": {
       "navigate": "Navigate",
       "actions": "Actions"
@@ -145,7 +134,32 @@
   },
   "Footer": {
     "rights": "All rights reserved.",
-    "built": "Built with Next.js & Tailwind CSS",
+    "built": "Built with Next.js & Three.js",
     "top": "Back to top"
+  },
+  "Tour": {
+    "scene": "A 3D island toured by a minibus",
+    "map": "Route map",
+    "drive": "Take the wheel",
+    "leave": "Back to the tour",
+    "tidy": "Tidy up",
+    "horn": "Honk",
+    "joystick": "Steering and throttle",
+    "keys": "Drive with WASD or arrows. Space honks, R tidies up, Esc returns to the tour.",
+    "visited": "{count}/{total} stops visited",
+    "complete": "You've visited every stop!",
+    "read": "Read about this stop",
+    "stops": {
+      "hero": "Starting point",
+      "about": "Skill crates",
+      "kocaeli": "Kocaeli University",
+      "anadolu": "Anadolu University",
+      "etstur": "ETSTur",
+      "mercanlar": "Mercanlar Otomotiv",
+      "pocketflow": "PocketFlow",
+      "commitwrap": "CommitWrap",
+      "portfolio": "Portfolio website",
+      "contact": "Lighthouse"
+    }
   }
 }

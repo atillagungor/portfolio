@@ -1,44 +1,23 @@
 import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
-import Background from "@/components/Background";
-import Reveal from "@/components/Reveal";
-
-const gradient =
-  "bg-[linear-gradient(90deg,var(--accent),#22d3ee)] bg-clip-text text-transparent";
+import Sign from "@/components/Sign";
 
 export default function NotFound() {
   const t = useTranslations("NotFound");
 
   return (
-    <main className="relative flex min-h-[100svh] flex-col items-center justify-center px-6 text-center">
-      <Background />
-
-      <Reveal>
-        <p className="font-mono text-sm text-accent">{t("label")}</p>
-      </Reveal>
-      <Reveal delay={0.1}>
-        <h1
-          className={`mt-4 text-[clamp(6rem,22vw,16rem)] font-semibold leading-none tracking-tighter ${gradient}`}
-        >
-          404
-        </h1>
-      </Reveal>
-      <Reveal delay={0.2}>
-        <h2 className="mt-4 text-2xl font-semibold tracking-tight sm:text-4xl">
-          {t("title")}
-        </h2>
-      </Reveal>
-      <Reveal delay={0.3}>
-        <p className="mt-4 max-w-md text-white/70">{t("description")}</p>
-      </Reveal>
-      <Reveal delay={0.4}>
+    <main className="flex min-h-[100svh] items-center justify-center px-4">
+      <Sign tone="brown" className="max-w-xl">
+        <p className="text-lg font-bold">{t("label")}</p>
+        <h1 className="mt-1 text-4xl font-black tracking-tight sm:text-6xl">404. {t("title")}</h1>
+        <p className="mt-4 text-lg">{t("description")}</p>
         <Link
           href="/"
-          className="mt-10 inline-block rounded-full bg-foreground px-6 py-3 text-sm font-medium text-background transition hover:scale-105"
+          className="mt-7 inline-flex h-12 items-center rounded-lg bg-white px-5 text-lg font-extrabold text-sign-brown transition-colors hover:bg-sign-yellow"
         >
           {t("home")}
         </Link>
-      </Reveal>
+      </Sign>
     </main>
   );
 }

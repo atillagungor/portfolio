@@ -1,29 +1,65 @@
 @import "tailwindcss";
 
 :root {
-  --background: #0a0a0b;
-  --foreground: #ededed;
-  --muted: #8a8a93;
-  --accent: #7c5cff;
-  --border: #1f1f24;
+  --background: #14202b;
+  --foreground: #fbf7ee;
+  --accent: #f6b90f;
+  --border: #33424f;
+
+  /* Road sign colours: motorway, state road, tourist sight, warning */
+  --sign-green: #00633a;
+  --sign-blue: #0f4c97;
+  --sign-brown: #6a3c1c;
+  --sign-yellow: #f6b90f;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --color-muted: var(--muted);
   --color-accent: var(--accent);
   --color-border: var(--border);
+  --color-sign-green: var(--sign-green);
+  --color-sign-blue: var(--sign-blue);
+  --color-sign-brown: var(--sign-brown);
+  --color-sign-yellow: var(--sign-yellow);
+  --font-sans: var(--font-overpass), system-ui, sans-serif;
+  --font-mono: var(--font-overpass), system-ui, sans-serif;
+}
+
+html {
+  background: linear-gradient(#5aa3cf, #ffd9b0 55%, #8fb863 55%) fixed;
 }
 
 body {
-  background: var(--background);
   color: var(--foreground);
-  font-family: var(--font-geist-sans), system-ui, sans-serif;
+  font-family: var(--font-sans);
 }
 
 ::selection {
-  background: var(--accent);
-  color: white;
+  background: var(--sign-yellow);
+  color: var(--background);
 }
 
+:focus-visible {
+  outline: 3px solid var(--sign-yellow);
+  outline-offset: 3px;
+}
+
+@layer components {
+  /* Road sign plate with the inset white line used on Turkish roads */
+  .sign {
+    position: relative;
+    border-radius: 1.125rem;
+    color: #fff;
+    box-shadow: 0 18px 40px -12px rgb(10 20 30 / 0.45);
+  }
+
+  .sign::before {
+    content: "";
+    position: absolute;
+    inset: 6px;
+    border: 3px solid currentColor;
+    border-radius: 0.8rem;
+    pointer-events: none;
+  }
+}

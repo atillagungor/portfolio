@@ -15,7 +15,7 @@ export default function LanguageSwitcher() {
     <div
       role="group"
       aria-label="Language"
-      className="flex rounded-full border border-border bg-white/5 p-1 backdrop-blur"
+      className="flex rounded-lg bg-white/10 p-1"
     >
       {locales.map((l) => {
         const active = l === locale;
@@ -25,14 +25,14 @@ export default function LanguageSwitcher() {
             type="button"
             aria-pressed={active}
             onClick={() => router.replace(pathname, { locale: l })}
-            className={`relative z-10 rounded-full px-3 py-1 font-mono text-xs font-medium uppercase tracking-wider transition-colors ${
-              active ? "text-background" : "ext-white/70 hover:text-white"
+            className={`relative z-10 rounded-md px-2.5 py-1 text-xs font-bold uppercase transition-colors ${
+              active ? "text-background" : "text-white/75 hover:text-white"
             }`}
           >
             {active && (
               <motion.span
                 layoutId="lang-pill"
-                className="absolute inset-0 -z-10 rounded-full bg-foreground"
+                className="absolute inset-0 -z-10 rounded-md bg-foreground"
                 transition={{ type: "spring", stiffness: 400, damping: 32 }}
               />
             )}
